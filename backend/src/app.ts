@@ -1,5 +1,5 @@
 import express from "express";
-
+import eventRoutes from "./routes/event.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 
 const app = express();
@@ -16,6 +16,8 @@ app.get("/api/health", (_req, res) => {
         message: "CrowdGate API is running"
     });
 });
+
+app.use("/api/events", eventRoutes);
 
 app.use("/api/auth", authRoutes);
 

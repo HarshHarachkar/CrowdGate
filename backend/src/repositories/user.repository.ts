@@ -64,3 +64,25 @@ export async function findUserByEmail(
 
     return result.rows[0] ?? null;
 }
+export async function findUserById(
+    userId: string
+): Promise<UserRecord | null> {
+
+    const query = `
+        SELECT
+            id,
+            full_name,
+            email,
+            role
+        FROM users
+        WHERE id = $1
+        LIMIT 1
+    `;
+
+    const result = await pool.query<UserRecord>(
+        query,
+        [userId]
+    );
+
+    return result.rows[0] ?? null;
+}

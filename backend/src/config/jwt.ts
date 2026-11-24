@@ -1,4 +1,6 @@
-import { SignJWT } from "jose";
+import "dotenv/config";
+
+import { SignJWT, jwtVerify } from "jose";
 
 const secret = process.env.JWT_SECRET;
 
@@ -22,4 +24,18 @@ export async function generateAccessToken(
         .setIssuedAt()
         .setExpirationTime("15m")
         .sign(secretKey);
+}
+export async function verifyAccessToken(token: string) {
+
+    const { payload } = await jwtVerify(token, secretKey, {
+        algorithms: ["HS256"],
+        issuer: "crowdgate-api",
+        audience: "crowdgate-client"
+    });
+
+    if (!payload.sub || !/^\d+$/.test(payload.sub)) {
+        throw new Error("Invalid token subject");
+    }
+
+    return payload.sub;
 }

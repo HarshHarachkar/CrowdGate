@@ -9,6 +9,9 @@ import {
     registerUser,
     loginUser
 } from "../services/auth.service.js";
+import type {
+    UserRecord
+} from "../repositories/user.repository.js";
 
 // ==================== REGISTER CONTROLLER ====================
 
@@ -93,4 +96,17 @@ export async function loginController(
     } catch (error) {
         next(error);
     }
+}
+export function getProfileController(
+    _req: Request,
+    res: Response
+) {
+
+    const user = res.locals.authUser as UserRecord;
+
+    res.status(200).json({
+        success: true,
+        message: "Profile fetched successfully",
+        user
+    });
 }

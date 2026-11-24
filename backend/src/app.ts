@@ -1,7 +1,7 @@
 import express from "express";
 import eventRoutes from "./routes/event.routes.js";
 import authRoutes from "./routes/auth.routes.js";
-
+import gateRoutes from "./routes/gate.routes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
@@ -18,7 +18,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/events", eventRoutes);
-
+app.use("/api/events", gateRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use((

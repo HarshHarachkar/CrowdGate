@@ -4,6 +4,7 @@ import authRoutes from "./routes/auth.routes.js";
 import gateRoutes from "./routes/gate.routes.js";
 import staffAssignmentRoutes from "./routes/staffAssignment.routes.js";
 import ticketCategoryRoutes from "./routes/ticketCategory.routes.js";
+import gatePermissionRoutes from "./routes/gatePermission.routes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
@@ -11,7 +12,6 @@ app.use(express.json({ limit: "10kb" }));
 app.get("/", (_req, res) => {
     res.send("Welcome to CrowdGate Backend!");
 });
-
 app.get("/api/health", (_req, res) => {
     res.json({
         success: true,
@@ -27,7 +27,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/events", ticketCategoryRoutes);
 app.use("/api/events", gateRoutes);
-
+app.use("/api/events", gatePermissionRoutes);
 app.use("/api/events", staffAssignmentRoutes);
 app.use((
     error: unknown,

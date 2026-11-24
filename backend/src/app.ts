@@ -6,6 +6,7 @@ import staffAssignmentRoutes from "./routes/staffAssignment.routes.js";
 import ticketCategoryRoutes from "./routes/ticketCategory.routes.js";
 import gatePermissionRoutes from "./routes/gatePermission.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
+import ticketRetrievalRoutes from "./routes/ticketRetrieval.routes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
@@ -31,6 +32,7 @@ app.use("/api/events", gateRoutes);
 app.use("/api/events", gatePermissionRoutes);
 app.use("/api/events", staffAssignmentRoutes);
 app.use("/api/events", ticketRoutes);
+app.use("/api/tickets", ticketRetrievalRoutes);
 app.use((
     error: unknown,
     _req: express.Request,

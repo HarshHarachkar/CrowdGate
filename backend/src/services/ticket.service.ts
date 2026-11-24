@@ -6,6 +6,10 @@ import {
     createTicket
 } from "../repositories/ticket.repository.js";
 
+import {
+    encryptTicketToken
+} from "./ticketCrypto.service.js";
+
 import type {
     IssueTicketInput
 } from "../validators/ticket.validator.js";
@@ -31,20 +35,18 @@ export async function issueNewTicket(
 
     const tokenHash = hashTicketToken(rawToken);
 
+    const encryptedToken = encryptTicketToken(
+        rawToken
+    );
+
     const ticket = await createTicket(
         eventId,
         organizerId,
         data.attendeeId,
         data.categoryId,
-        tokenHash
+        tokenHash,
+        encryptedToken
     );
 
-    if (!ticket) {
-        return null;
-    }
-
-    return {
-        ticket,
-        ticketToken: rawToken
-    };
+    return ticket;
 }

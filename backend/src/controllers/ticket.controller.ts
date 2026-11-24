@@ -83,12 +83,11 @@ export async function issueTicketController(
 
         // Successful Response
 
-        res.status(201).json({
-            success: true,
-            message: "Ticket issued successfully",
-            ticket: result.ticket,
-            ticketToken: result.ticketToken
-        });
+       res.status(201).json({
+    success: true,
+    message: "Ticket issued successfully",
+    ticket: result
+});
 
     } catch (error: unknown) {
 

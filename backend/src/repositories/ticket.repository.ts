@@ -1,5 +1,9 @@
 import { pool } from "../database/database.js";
 
+import type {
+    EncryptedToken
+} from "../services/ticketCrypto.service.js";
+
 export interface TicketRecord {
     id: string;
     event_id: string;
@@ -9,12 +13,98 @@ export interface TicketRecord {
     issued_at: Date;
 }
 
+export interface AttendeeTicketRecord {
+    id: string;
+    event_id: string;
+    attendee_id: string;
+    category_id: string;
+    event_title: string;
+    category_name: string;
+    venue: string;
+    starts_at: Date;
+    status: string;
+}
+
+export async function getAttendeeTickets(
+    attendeeId: string
+): Promise<AttendeeTicketRecord[]> {
+
+    const query = `
+        SELECT
+            t.id,
+            t.event_id,
+            t.attendee_id,
+            t.category_id,
+            e.title AS event_title,
+            tc.name AS category_name,
+            e.venue,
+            e.starts_at,
+            t.status
+        FROM tickets t
+
+        JOIN events e
+            ON e.id = t.event_id
+
+        JOIN ticket_categories tc
+            ON tc.id = t.category_id
+           AND tc.event_id = t.event_id
+
+        WHERE t.attendee_id = $1
+
+        ORDER BY t.issued_at DESC, t.id DESC
+    `;
+
+    const result = await pool.query<AttendeeTicketRecord>(
+        query,
+        [attendeeId]
+    );
+
+    return result.rows;
+}
+
+export interface EncryptedTicketRecord {
+    id: string;
+    token_ciphertext: string | null;
+    token_iv: string | null;
+    token_auth_tag: string | null;
+}
+
+export async function getEncryptedAttendeeTicket(
+    ticketId: string,
+    attendeeId: string
+): Promise<EncryptedTicketRecord | null> {
+
+    const query = `
+        SELECT
+            t.id,
+            t.token_ciphertext,
+            t.token_iv,
+            t.token_auth_tag
+        FROM tickets t
+        JOIN events e
+          ON e.id = t.event_id
+        WHERE t.id = $1
+          AND t.attendee_id = $2
+          AND t.status = 'ACTIVE'
+          AND e.status = 'PUBLISHED'
+        LIMIT 1
+    `;
+
+    const result = await pool.query<EncryptedTicketRecord>(
+        query,
+        [ticketId, attendeeId]
+    );
+
+    return result.rows[0] ?? null;
+}
+
 export async function createTicket(
     eventId: string,
     organizerId: string,
     attendeeId: string,
     categoryId: string,
-    tokenHash: string
+    tokenHash: string,
+    encryptedToken: EncryptedToken
 ): Promise<TicketRecord | null> {
 
     const client = await pool.connect();
@@ -130,30 +220,36 @@ export async function createTicket(
 
         // 7. Insert ticket
 
-        const result = await client.query<TicketRecord>(
-            `
-            INSERT INTO tickets (
-                event_id,
-                attendee_id,
-                category_id,
-                token_hash
-            )
-            VALUES ($1, $2, $3, $4)
-            RETURNING
-                id,
-                event_id,
-                attendee_id,
-                category_id,
-                status,
-                issued_at
-            `,
-            [
-                eventId,
-                attendeeId,
-                categoryId,
-                tokenHash
-            ]
-        );
+       const result = await client.query<TicketRecord>(
+    `
+    INSERT INTO tickets (
+        event_id,
+        attendee_id,
+        category_id,
+        token_hash,
+        token_ciphertext,
+        token_iv,
+        token_auth_tag
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING
+        id,
+        event_id,
+        attendee_id,
+        category_id,
+        status,
+        issued_at
+    `,
+    [
+        eventId,
+        attendeeId,
+        categoryId,
+        tokenHash,
+        encryptedToken.ciphertext,
+        encryptedToken.iv,
+        encryptedToken.authTag
+    ]
+);
 
         await client.query("COMMIT");
 

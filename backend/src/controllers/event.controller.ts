@@ -1,3 +1,18 @@
+function isValidEventId(value: unknown): value is string {
+    if (typeof value !== "string") {
+        return false;
+    }
+
+    if (!/^[1-9]\d*$/.test(value)) {
+        return false;
+    }
+
+    try {
+        return BigInt(value) <= 9223372036854775807n;
+    } catch {
+        return false;
+    }
+}
 import type {
     Request,
     Response,
@@ -5,16 +20,26 @@ import type {
 } from "express";
 
 import {
-    createEventSchema
-} from "../validators/event.validator.js";
+    createNewEvent,
+    listPublishedEvents,
+    listOrganizerEvents,
+    findPublishedEvent,
+    findOrganizerEvent,
+    updateOrganizerEvent,
+    publishOrganizerEvent,
+    cancelOrganizerEvent
+} from "../services/event.service.js";
 
 import {
-    createNewEvent
-} from "../services/event.service.js";
+    createEventSchema,
+    updateEventSchema
+} from "../validators/event.validator.js";
 
 import type {
     UserRecord
 } from "../repositories/user.repository.js";
+
+// ==================== CREATE EVENT CONTROLLER ====================
 
 export async function createEventController(
     req: Request,
@@ -22,12 +47,9 @@ export async function createEventController(
     next: NextFunction
 ) {
     try {
-
-        const validation =
-            createEventSchema.safeParse(req.body);
+        const validation = createEventSchema.safeParse(req.body);
 
         if (!validation.success) {
-
             res.status(400).json({
                 success: false,
                 message: "Invalid event data",
@@ -37,8 +59,7 @@ export async function createEventController(
             return;
         }
 
-        const organizer =
-            res.locals.authUser as UserRecord;
+        const organizer = res.locals.authUser as UserRecord;
 
         const event = await createNewEvent(
             validation.data,
@@ -48,6 +69,269 @@ export async function createEventController(
         res.status(201).json({
             success: true,
             message: "Event created successfully",
+            event
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function updateEventController(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const eventId = req.params.id;
+
+        if (!isValidEventId(eventId)) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid event ID"
+            });
+            return;
+        }
+
+        const validation = updateEventSchema.safeParse(
+            req.body
+        );
+
+        if (!validation.success) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid event data",
+                errors: validation.error.issues
+            });
+            return;
+        }
+
+        const organizer = res.locals.authUser as UserRecord;
+
+        const event = await updateOrganizerEvent(
+            eventId,
+            organizer.id,
+            validation.data
+        );
+
+        if (!event) {
+            const existing = await findOrganizerEvent(
+                eventId,
+                organizer.id
+            );
+
+            res.status(existing ? 409 : 404).json({
+                success: false,
+                message: existing
+                    ? "Only draft events can be updated"
+                    : "Event not found"
+            });
+
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
+            event
+        });
+
+    } catch (error: unknown) {
+
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === "23514"
+        ) {
+            res.status(400).json({
+                success: false,
+                message: "Event update violates database rules"
+            });
+            return;
+        }
+
+        next(error);
+    }
+}
+export async function listEventsController(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+
+        const events = await listPublishedEvents();
+
+        res.status(200).json({
+            success: true,
+            message: "Events fetched successfully",
+            count: events.length,
+            events
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+export async function myEventsController(
+    _req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+
+        const organizer =
+            res.locals.authUser as UserRecord;
+
+        const events = await listOrganizerEvents(
+            organizer.id
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Organizer events fetched successfully",
+            count: events.length,
+            events
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+export async function eventDetailsController(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+
+        const eventId = req.params.id;
+
+        if (
+            typeof eventId !== "string" ||
+            !/^[1-9]\d*$/.test(eventId)
+        ) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid event ID"
+            });
+
+            return;
+        }
+
+        const event = await findPublishedEvent(eventId);
+
+        if (!event) {
+            res.status(404).json({
+                success: false,
+                message: "Event not found"
+            });
+
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Event fetched successfully",
+            event
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+export async function publishEventController(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const eventId = req.params.id;
+
+        if (!isValidEventId(eventId)) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid event ID"
+            });
+            return;
+        }
+
+        const organizer = res.locals.authUser as UserRecord;
+
+        const event = await publishOrganizerEvent(
+            eventId,
+            organizer.id
+        );
+
+        if (!event) {
+            const existing = await findOrganizerEvent(
+                eventId,
+                organizer.id
+            );
+
+            res.status(existing ? 409 : 404).json({
+                success: false,
+                message: existing
+                    ? "Event cannot be published in its current state"
+                    : "Event not found"
+            });
+
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Event published successfully",
+            event
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+export async function cancelEventController(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
+    try {
+        const eventId = req.params.id;
+
+        if (!isValidEventId(eventId)) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid event ID"
+            });
+            return;
+        }
+
+        const organizer = res.locals.authUser as UserRecord;
+
+        const event = await cancelOrganizerEvent(
+            eventId,
+            organizer.id
+        );
+
+        if (!event) {
+            const existing = await findOrganizerEvent(
+                eventId,
+                organizer.id
+            );
+
+            res.status(existing ? 409 : 404).json({
+                success: false,
+                message: existing
+                    ? "Event is already cancelled"
+                    : "Event not found"
+            });
+
+            return;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Event cancelled successfully",
             event
         });
 

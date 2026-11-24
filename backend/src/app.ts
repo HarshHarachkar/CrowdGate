@@ -3,6 +3,7 @@ import eventRoutes from "./routes/event.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import gateRoutes from "./routes/gate.routes.js";
 import staffAssignmentRoutes from "./routes/staffAssignment.routes.js";
+import ticketCategoryRoutes from "./routes/ticketCategory.routes.js";
 const app = express();
 
 app.use(express.json({ limit: "10kb" }));
@@ -24,7 +25,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use("/api/events", eventRoutes);
-
+app.use("/api/events", ticketCategoryRoutes);
 app.use("/api/events", gateRoutes);
 
 app.use("/api/events", staffAssignmentRoutes);

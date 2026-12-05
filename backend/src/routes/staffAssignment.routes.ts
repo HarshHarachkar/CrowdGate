@@ -17,33 +17,47 @@ import {
 
 const router = Router();
 
-// All assignment routes require organizer access.
-router.use(
-    authenticate,
-    authorize("ORGANIZER")
-);
+// ========================================
+// CREATE STAFF ASSIGNMENT
+// ========================================
 
-// Create assignment
 router.post(
     "/:eventId/staff-assignments",
+    authenticate,
+    authorize("ORGANIZER"),
     assignStaffController
 );
 
-// List assignments
+// ========================================
+// LIST STAFF ASSIGNMENTS
+// ========================================
+
 router.get(
     "/:eventId/staff-assignments",
+    authenticate,
+    authorize("ORGANIZER"),
     listStaffAssignmentsController
 );
 
-// Deactivate assignment
+// ========================================
+// DEACTIVATE ASSIGNMENT
+// ========================================
+
 router.patch(
     "/:eventId/staff-assignments/:assignmentId/deactivate",
+    authenticate,
+    authorize("ORGANIZER"),
     deactivateAssignmentController
 );
 
-// Reactivate assignment
+// ========================================
+// REACTIVATE ASSIGNMENT
+// ========================================
+
 router.patch(
     "/:eventId/staff-assignments/:assignmentId/reactivate",
+    authenticate,
+    authorize("ORGANIZER"),
     reactivateAssignmentController
 );
 

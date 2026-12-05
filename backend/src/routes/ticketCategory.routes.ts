@@ -15,20 +15,25 @@ import {
 
 const router = Router();
 
-router.use(
-    authenticate,
-    authorize("ORGANIZER")
-);
+// ========================================
+// CREATE TICKET CATEGORY
+// ========================================
 
-// Create Ticket Category
 router.post(
     "/:eventId/ticket-categories",
+    authenticate,
+    authorize("ORGANIZER"),
     createCategoryController
 );
 
-// List Ticket Categories
+// ========================================
+// LIST TICKET CATEGORIES
+// ========================================
+
 router.get(
     "/:eventId/ticket-categories",
+    authenticate,
+    authorize("ORGANIZER"),
     listCategoriesController
 );
 

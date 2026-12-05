@@ -14,34 +14,65 @@ import {
     authorize
 } from "../middleware/authorize.js";
 
+import {
+    config
+} from "../config/env.js";
+
 const router = Router();
 
-// Public Routes
+// ========================================
+// PUBLIC ROUTES
+// ========================================
 
-router.post("/register", registerController);
+// Register a new attendee account
+router.post(
+    "/register",
+    registerController
+);
 
-router.post("/login", loginController);
+// Login
+router.post(
+    "/login",
+    loginController
+);
 
-// Protected Route
+// ========================================
+// PROTECTED ROUTES
+// ========================================
 
+// Get authenticated user's profile
 router.get(
     "/me",
     authenticate,
     getProfileController
 );
 
-// Temporary RBAC Test Route
+// ========================================
+// DEVELOPMENT / TEST ROUTES
+// ========================================
 
-router.get(
-    "/organizer-test",
-    authenticate,
-    authorize("ORGANIZER"),
-    (_req, res) => {
-        res.json({
-            success: true,
-            message: "Organizer access granted"
-        });
-    }
-);
+// This temporary RBAC endpoint is available
+// only in development and test environments.
+//
+// It is disabled in production.
+
+if (config.nodeEnv !== "production") {
+
+    router.get(
+        "/organizer-test",
+
+        authenticate,
+
+        authorize("ORGANIZER"),
+
+        (_req, res) => {
+
+            res.status(200).json({
+                success: true,
+                message: "Organizer access granted"
+            });
+        }
+    );
+}
 
 export default router;

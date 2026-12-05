@@ -1,11 +1,36 @@
 import { z } from "zod";
 
+// ========================================
+// POSTGRESQL BIGINT VALIDATION
+// ========================================
+
+const MAX_BIGINT = 9223372036854775807n;
+
 const idSchema = z.string()
-    .regex(/^[1-9]\d*$/, "Invalid ID")
     .refine(
-        (value) => BigInt(value) <= 9223372036854775807n,
-        "ID exceeds PostgreSQL BIGINT range"
+        (value) => {
+
+            // Reject invalid ID formats
+            if (!/^[1-9]\d*$/.test(value)) {
+                return false;
+            }
+
+            // Check PostgreSQL BIGINT range
+            try {
+                return BigInt(value) <= MAX_BIGINT;
+            } catch {
+                return false;
+            }
+
+        },
+        {
+            message: "Invalid ID or ID exceeds PostgreSQL BIGINT range"
+        }
     );
+
+// ========================================
+// ASSIGN STAFF VALIDATION
+// ========================================
 
 export const assignStaffSchema = z.object({
 

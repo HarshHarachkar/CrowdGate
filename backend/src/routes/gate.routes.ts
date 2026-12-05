@@ -17,33 +17,35 @@ import {
 
 const router = Router();
 
-// All gate APIs require organizer access.
-router.use(
-    authenticate,
-    authorize("ORGANIZER")
-);
-
 // Create Gate
 router.post(
     "/:eventId/gates",
+    authenticate,
+    authorize("ORGANIZER"),
     createGateController
 );
 
 // List Gates
 router.get(
     "/:eventId/gates",
+    authenticate,
+    authorize("ORGANIZER"),
     listGatesController
 );
 
 // Rename Gate
 router.patch(
     "/:eventId/gates/:gateId",
+    authenticate,
+    authorize("ORGANIZER"),
     renameGateController
 );
 
 // Enable / Disable Gate
 router.patch(
     "/:eventId/gates/:gateId/status",
+    authenticate,
+    authorize("ORGANIZER"),
     gateStatusController
 );
 

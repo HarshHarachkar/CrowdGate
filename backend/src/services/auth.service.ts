@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 
-import { createUser } from "../repositories/user.repository.js";
 import {
+    createUser,
     findUserByEmail
 } from "../repositories/user.repository.js";
 
@@ -10,13 +10,36 @@ import {
 } from "../config/jwt.js";
 
 import type {
-    LoginInput
+    LoginInput,
+    RegisterInput
 } from "../validators/auth.validator.js";
 
+// ========================================
+// DUMMY ARGON2 PASSWORD HASH
+// ========================================
 
-import type { RegisterInput } from "../validators/auth.validator.js";
+// Generated once when the module loads.
+//
+// This hash is used only to perform password
+// verification work when an account does
+// not exist.
+//
+// It is not associated with a real user.
 
-export async function registerUser(data: RegisterInput) {
+const dummyPasswordHashPromise = argon2.hash(
+    "CrowdGate-Dummy-Password-Not-For-Login",
+    {
+        type: argon2.argon2id
+    }
+);
+
+// ========================================
+// USER REGISTRATION
+// ========================================
+
+export async function registerUser(
+    data: RegisterInput
+) {
 
     const passwordHash = await argon2.hash(
         data.password,
@@ -25,28 +48,38 @@ export async function registerUser(data: RegisterInput) {
         }
     );
 
-    const user = await createUser(
+    return createUser(
         data.fullName,
         data.email,
         passwordHash
     );
-
-    return user;
 }
-export async function loginUser(data: LoginInput) {
 
-    const user = await findUserByEmail(data.email);
+// ========================================
+// USER LOGIN
+// ========================================
 
-    if (!user) {
-        return null;
-    }
+export async function loginUser(
+    data: LoginInput
+) {
+
+    const user = await findUserByEmail(
+        data.email
+    );
+
+    // Always perform password verification,
+    // even when the email doesn't exist.
+
+    const passwordHash = user
+        ? user.password_hash
+        : await dummyPasswordHashPromise;
 
     const isPasswordValid = await argon2.verify(
-        user.password_hash,
+        passwordHash,
         data.password
     );
 
-    if (!isPasswordValid) {
+    if (!user || !isPasswordValid) {
         return null;
     }
 
@@ -58,6 +91,7 @@ export async function loginUser(data: LoginInput) {
         accessToken,
         tokenType: "Bearer",
         expiresIn: 900,
+
         user: {
             id: user.id,
             full_name: user.full_name,

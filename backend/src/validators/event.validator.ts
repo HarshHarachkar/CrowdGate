@@ -26,7 +26,7 @@ export const createEventSchema = z.object({
         .positive()
         .max(100000)
 
-}).refine(
+}).strict().refine(
     (data) =>
         new Date(data.endsAt).getTime() >
         new Date(data.startsAt).getTime(),

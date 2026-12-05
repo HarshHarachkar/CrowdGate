@@ -89,20 +89,23 @@ export async function ticketQRController(
 
         res.status(200).send(qrBuffer);
 
-    } catch (error) {
+   } catch (error) {
 
-        if (
-            error instanceof Error &&
-            error.message === "TICKET_TOKEN_UNAVAILABLE"
-        ) {
-            res.status(409).json({
-                success: false,
-                message: "QR unavailable for this ticket"
-            });
+    if (
+        error instanceof Error &&
+        (
+            error.message === "TICKET_TOKEN_UNAVAILABLE" ||
+            error.message === "TICKET_TOKEN_INVALID"
+        )
+    ) {
+        res.status(409).json({
+            success: false,
+            message: "QR unavailable for this ticket"
+        });
 
-            return;
-        }
-
-        next(error);
+        return;
     }
+
+    next(error);
+}
 }

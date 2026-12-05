@@ -1,27 +1,92 @@
-# Environment variables
+# =========================================
+# CROWDGATE - GITIGNORE
+# =========================================
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# Node.js
+# =========================================
+# NODE.JS
+# =========================================
+
 node_modules/
 npm-debug.log*
 
-# Build outputs
+# =========================================
+# BUILD OUTPUTS
+# =========================================
+
 dist/
 build/
 coverage/
 
-# Android
+# =========================================
+# ANDROID
+# =========================================
+
 .gradle/
 .idea/
 local.properties
 *.apk
 *.aab
 
-# Operating system
+# =========================================
+# OPERATING SYSTEM
+# =========================================
+
 .DS_Store
 Thumbs.db
 
-# Editor
+# =========================================
+# EDITOR
+# =========================================
+
 .vscode/
+
+# =========================================
+# LOG FILES
+# =========================================
+
+*.log
+
+# =========================================
+# CROWDGATE TEST FIXTURES
+# =========================================
+
+/backend/database/fixture-ownership/
+/backend/database/fixture-ownership-archive/
+
+/backend/database/test-fixtures.json
+/backend/src/database/test-fixtures.json
+
+# =========================================
+# TEMPORARY SANDBOX MIGRATIONS
+# =========================================
+
+/backend/database/migrations/005_sandbox_probe.sql
+/backend/database/migrations/006_sandbox_rollback_probe.sql
+
+# =========================================
+# TEMPORARY BACKUPS AND DEBUGGING
+# =========================================
+
+*.bak
+
+/backend/gate-error.txt
+
+# =========================================
+# LOCAL MIGRATION HISTORY EXPORTS
+# =========================================
+
+/backend/database/migration_history.sql
+/backend/src/database/migration_history.sql
+
+# =========================================
+# GENERATED TESTING IMAGES
+# =========================================
+
+/backend/crowdgate-ticket-new.png
+/crowdgate-ticket-new.png
+/crowdgate-concurrent-test.png

@@ -15,20 +15,25 @@ import {
 
 const router = Router();
 
-router.use(
-    authenticate,
-    authorize("ORGANIZER")
-);
+// ========================================
+// CREATE GATE PERMISSION
+// ========================================
 
-// Create gate permission
 router.post(
     "/:eventId/gate-permissions",
+    authenticate,
+    authorize("ORGANIZER"),
     createGatePermissionController
 );
 
-// List gate permissions
+// ========================================
+// LIST GATE PERMISSIONS
+// ========================================
+
 router.get(
     "/:eventId/gate-permissions",
+    authenticate,
+    authorize("ORGANIZER"),
     listGatePermissionsController
 );
 

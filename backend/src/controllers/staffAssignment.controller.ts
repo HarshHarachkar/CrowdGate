@@ -27,17 +27,35 @@ import type {
     UserRecord
 } from "../repositories/user.repository.js";
 
-const eventIdSchema = z.string()
-    .regex(/^[1-9]\d*$/)
+// ========================================
+// SAFE ID VALIDATION
+// ========================================
+
+const MAX_BIGINT = 9223372036854775807n;
+
+const safeIdSchema = z.string()
     .refine(
-        (value) => BigInt(value) <= 9223372036854775807n
+        (value) => {
+
+            if (!/^[1-9]\d*$/.test(value)) {
+                return false;
+            }
+
+            try {
+                return BigInt(value) <= MAX_BIGINT;
+            } catch {
+                return false;
+            }
+
+        },
+        {
+            message: "Invalid ID"
+        }
     );
 
-const assignmentIdSchema = z.string()
-    .regex(/^[1-9]\d*$/)
-    .refine(
-        (value) => BigInt(value) <= 9223372036854775807n
-    );
+const eventIdSchema = safeIdSchema;
+
+const assignmentIdSchema = safeIdSchema;
 
 export async function assignStaffController(
     req: Request,

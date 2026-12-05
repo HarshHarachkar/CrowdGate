@@ -64,6 +64,7 @@ export async function getAttendeeTickets(
 
 export interface EncryptedTicketRecord {
     id: string;
+    token_hash: string;
     token_ciphertext: string | null;
     token_iv: string | null;
     token_auth_tag: string | null;
@@ -74,21 +75,22 @@ export async function getEncryptedAttendeeTicket(
     attendeeId: string
 ): Promise<EncryptedTicketRecord | null> {
 
-    const query = `
-        SELECT
-            t.id,
-            t.token_ciphertext,
-            t.token_iv,
-            t.token_auth_tag
-        FROM tickets t
-        JOIN events e
-          ON e.id = t.event_id
-        WHERE t.id = $1
-          AND t.attendee_id = $2
-          AND t.status = 'ACTIVE'
-          AND e.status = 'PUBLISHED'
-        LIMIT 1
-    `;
+const query = `
+    SELECT
+        t.id,
+        t.token_hash,
+        t.token_ciphertext,
+        t.token_iv,
+        t.token_auth_tag
+    FROM tickets t
+    JOIN events e
+        ON e.id = t.event_id
+    WHERE t.id = $1
+      AND t.attendee_id = $2
+      AND t.status = 'ACTIVE'
+      AND e.status = 'PUBLISHED'
+    LIMIT 1
+`;
 
     const result = await pool.query<EncryptedTicketRecord>(
         query,

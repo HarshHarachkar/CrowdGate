@@ -4,29 +4,47 @@
   "description": "CrowdGate Backend API",
   "main": "dist/server.js",
   "type": "module",
-  "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
-  },
+ "scripts": {
+  "dev": "tsx watch src/server.ts",
+  "build": "tsc",
+  "typecheck": "tsc --noEmit",
+  "start": "node dist/server.js",
+  "test": "node --env-file=.env.test --import tsx --test tests/*.test.ts",
+"db:migrate:status": "node --env-file=.env.test --import tsx src/database/migrationStatus.ts",
+"db:migrate:history": "node --env-file=.env.test --import tsx src/database/migrationHistory.ts",
+"db:migrate:baseline": "node --env-file=.env.test --import tsx src/database/migrationBaseline.ts",
+"db:migrate:reconcile": "node --env-file=.env.test --import tsx src/database/reconcileAuditMigration.ts",
+"db:migrate:plan": "node --env-file=.env.test --import tsx src/database/migrationRunner.ts",
+"db:migrate:apply": "node --env-file=.env.test --import tsx src/database/applyMigrations.ts --apply",
+"test:fixtures": "node --env-file=.env.test --import tsx src/database/inspectTestFixtures.ts",
+"test:cleanup:preview": "node --env-file=.env.test --import tsx src/database/previewTestCleanup.ts",
+"test:cleanup": "node --env-file=.env.test --import tsx src/database/runFixtureCleanup.ts",
+"test:cleanup:recover": "node --env-file=.env.test --import tsx src/database/recoverFixtureArchive.ts"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
     "argon2": "^0.45.2",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jose": "^6.2.18",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^25.0.0",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.6",
+    "@types/swagger-ui-express": "^4.1.8",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }

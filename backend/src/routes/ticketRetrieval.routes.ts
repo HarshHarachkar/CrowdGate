@@ -15,18 +15,25 @@ import {
 
 const router = Router();
 
-router.use(
-    authenticate,
-    authorize("ATTENDEE")
-);
+// ========================================
+// ATTENDEE: LIST OWN TICKETS
+// ========================================
 
 router.get(
     "/mine",
+    authenticate,
+    authorize("ATTENDEE"),
     myTicketsController
 );
 
+// ========================================
+// ATTENDEE: RETRIEVE TICKET QR
+// ========================================
+
 router.get(
     "/:ticketId/qr",
+    authenticate,
+    authorize("ATTENDEE"),
     ticketQRController
 );
 

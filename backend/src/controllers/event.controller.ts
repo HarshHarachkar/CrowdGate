@@ -138,22 +138,51 @@ export async function updateEventController(
 
     } catch (error: unknown) {
 
-        if (
-            typeof error === "object" &&
-            error !== null &&
-            "code" in error &&
-            error.code === "23514"
-        ) {
-            res.status(400).json({
-                success: false,
-                message: "Event update violates database rules"
-            });
-            return;
-        }
+    // ========================================
+    // CAPACITY CONFLICT
+    // ========================================
 
-        next(error);
+    if (
+        error instanceof Error &&
+        error.message ===
+            "EVENT_CAPACITY_BELOW_ALLOCATED_QUOTA"
+    ) {
+
+        res.status(409).json({
+            success: false,
+            code: "EVENT_CAPACITY_CONFLICT",
+            message:
+                "Event capacity cannot be less than the total allocated ticket category quotas"
+        });
+
+        return;
     }
+
+    // ========================================
+    // POSTGRESQL CHECK CONSTRAINT
+    // ========================================
+
+    if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "23514"
+    ) {
+
+        res.status(400).json({
+            success: false,
+            message:
+                "Event update violates database rules"
+        });
+
+        return;
+    }
+
+    next(error);
 }
+
+} // Closes updateEventController()
+
 export async function listEventsController(
     _req: Request,
     res: Response,
@@ -208,10 +237,8 @@ export async function eventDetailsController(
 
         const eventId = req.params.id;
 
-        if (
-            typeof eventId !== "string" ||
-            !/^[1-9]\d*$/.test(eventId)
-        ) {
+        // Validate event ID
+        if (!isValidEventId(eventId)) {
             res.status(400).json({
                 success: false,
                 message: "Invalid event ID"
@@ -220,6 +247,7 @@ export async function eventDetailsController(
             return;
         }
 
+        // Find published event
         const event = await findPublishedEvent(eventId);
 
         if (!event) {
@@ -231,6 +259,7 @@ export async function eventDetailsController(
             return;
         }
 
+        // Return event details
         res.status(200).json({
             success: true,
             message: "Event fetched successfully",
